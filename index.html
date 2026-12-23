@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>意思決定ログ ― 「なんでこのルールあるの？」に、AIが答える会社。</title>
+<style>
+:root{
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-l:#eff6ff; --blue-m:#bfdbfe;
+  --green:#16a34a; --green-d:#15803d; --green-l:#ecfdf3;
+  --red:#dc2626; --red-l:#fef2f2;
+  --yellow:#fde047;
+  --ink:#1f2937; --sub:#64748b; --line:#e2e8f0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#fff;line-height:1.85;
+  font-family:'Yu Gothic UI','Hiragino Sans',Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+section{padding:80px 0}
+section.alt{background:#f8fafc}
+.mark{background:linear-gradient(transparent 62%,var(--yellow) 62%)}
+.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:var(--blue-d);background:var(--blue-l);
+  border-radius:999px;padding:4px 14px;letter-spacing:.04em;margin-bottom:12px}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.4;margin:0 0 16px}
+h3{font-size:20px;margin:0 0 8px}
+.lead{font-size:18px;color:#334155;max-width:760px}
+.center{text-align:center}.center .lead,.lead.center{margin-left:auto;margin-right:auto}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
+header.nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+header.nav .brand img{width:32px;height:32px;border-radius:8px}
+header.nav nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+header.nav nav a{color:var(--sub);text-decoration:none}
+header.nav nav a:hover{color:var(--blue)}
+@media(max-width:760px){header.nav nav{display:none}}
+
+/* hero */
+.hero{padding:72px 0 64px;background:linear-gradient(180deg,#eff6ff 0,#fff 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.35;margin:0 0 20px}
+.hero h1 .q{color:var(--blue)}
+.hero p{font-size:18px;color:#334155;margin:0 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px}
+.btn.pri{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.btn.pri:hover{background:var(--blue-d)}
+.btn.sec{background:#fff;color:var(--blue);border:2px solid var(--blue-m)}
+.hero .icon{width:100%;max-width:300px;margin:0 auto;border-radius:36px;box-shadow:0 20px 40px rgba(30,58,138,.2)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .icon{max-width:180px;order:-1}}
+
+/* figures */
+figure{margin:0}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(15,23,42,.12);background:#fff;cursor:zoom-in}
+.shot img{width:100%}
+figcaption{font-size:14px;color:var(--sub);margin-top:10px;text-align:center}
+.fig-big{margin-top:36px}
+
+/* cards */
+.grid{display:grid;gap:20px;margin-top:36px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.card.red{background:var(--red-l);border-color:#fecaca}
+.card.green{background:var(--green-l);border-color:#bbf7d0}
+.card.blue{background:var(--blue-l);border-color:var(--blue-m)}
+.card p{margin:0;color:#475569}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;margin-bottom:10px}
+.tag.red{background:#fee2e2;color:#b91c1c}
+.tag.green{background:#dcfce7;color:var(--green-d)}
+.tag.blue{background:#dbeafe;color:var(--blue-d)}
+
+/* band */
+.band{background:linear-gradient(90deg,var(--blue-d),#3b82f6);color:#fff;border-radius:18px;padding:28px 32px;text-align:center;margin-top:40px}
+.band p{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;line-height:1.6}
+.band em{font-style:normal;color:var(--yellow)}
+
+/* concept */
+.concept{font-size:clamp(24px,4vw,34px);font-weight:700;text-align:center;line-height:1.5;margin:8px 0 28px}
+.adr{background:#fff;border:2px dashed var(--blue-m);border-radius:16px;padding:20px 24px;max-width:820px;margin:0 auto}
+.adr b{color:var(--blue-d)}
+
+/* steps */
+.step{display:grid;grid-template-columns:1fr 1.5fr;gap:36px;align-items:center;margin-top:56px}
+.steps>.step:nth-child(even){grid-template-columns:1.5fr 1fr}
+.steps>.step:nth-child(even) .txt{order:2}
+@media(max-width:820px){.steps>.step,.steps>.step:nth-child(even){grid-template-columns:1fr}.steps>.step:nth-child(even) .txt{order:0}}
+.num{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-size:22px;font-weight:700;align-items:center;justify-content:center;margin-bottom:10px}
+.num.g{background:var(--green)}
+.step .who{font-size:14px;font-weight:700;color:var(--blue-d)}
+.step p{color:#475569;margin:8px 0 0}
+
+/* effect */
+.effects{list-style:none;padding:0;margin:36px 0 0;display:grid;gap:14px}
+.effects li{background:#fff;border:1px solid var(--line);border-left:6px solid var(--green);border-radius:12px;padding:16px 20px;font-size:17px}
+
+/* ai */
+.aibox{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+@media(max-width:820px){.aibox{grid-template-columns:1fr}}
+.aibox .card b{color:var(--blue-d)}
+
+/* final */
+.final{background:#1f2937;color:#fff;text-align:center}
+.final h2{color:#fff}
+.final em{font-style:normal;color:var(--yellow)}
+.final .btn.pri{background:var(--yellow);color:#1f2937;box-shadow:none}
+footer{padding:28px 0;color:var(--sub);font-size:13px;text-align:center}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(15,23,42,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="">意思決定ログ</a>
+    <nav>
+      <a href="#problem">課題</a><a href="#concept">コンセプト</a><a href="#app">できること</a>
+      <a href="#effect">効果</a><a href="#ai">AIの使い方</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ヒーロー -->
+<div class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">全社版ADR（設計判断記録）</span>
+      <h1><span style="white-space:nowrap"><span class="q">「なんでこのルールあるの？」</span>に、</span><br>AIが答える会社。</h1>
+      <p>決まったことだけでなく、<b>「なぜ決めたのか」</b>をAIで残して共有する。<br>
+        意図が伝わり、現場から提案が生まれる組織をつくる<span class="mark">「意思決定ログ」</span>の紹介です。</p>
+      <div class="btns">
+        <a class="btn pri" href="#problem">なぜ必要？</a>
+      </div>
+    </div>
+    <img class="icon" src="assets/icon.png" alt="意思決定ログのアイコン">
+  </div>
+</div>
+
+<!-- 課題 -->
+<section id="problem">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">課題</span>
+      <h2>決めたのに動かない。気づいても言えない。</h2>
+      <p class="lead">強い組織は、トップダウンとボトムアップの両方が機能しています。<br>
+        でも組織が大きくなるほど、決める人と現場の距離が離れ、どちらもうまく回らなくなります。</p>
+    </div>
+    <figure class="fig-big">
+      <div class="shot"><img src="assets/problem.png" alt="トップダウンもボトムアップも機能しない2つのあるある"></div>
+    </figure>
+    <div class="grid g2">
+      <div class="card red">
+        <span class="tag red">トップダウンが機能しない</span>
+        <p>せっかく取り組みを始めたのに、意図が正しく伝わらず、<b>形だけ守られて</b>思ったような成果が出ない。</p>
+      </div>
+      <div class="card red">
+        <span class="tag red">ボトムアップが機能しない</span>
+        <p>実態に合っていない制度だと思いつつ、「何か意図があるのだろう」と考えて、<b>提案できない</b>。</p>
+      </div>
+    </div>
+    <div class="band"><p>原因はどちらも同じ。決定の<em>「なぜ」</em>が共有されていない。</p></div>
+    <p class="lead center" style="margin-top:28px">背景を共有するには労力がかかり、蓄積すれば探す手間も増えて、結局使われなくなります。<br>
+      そこで、<b>AIでこのハードルを下げます。</b></p>
+  </div>
+</section>
+
+<!-- コンセプト -->
+<section id="concept" class="alt">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">コンセプト</span>
+      <h2>「決まったこと」だけでなく、<br><span class="mark">「なぜ決めたのか」</span>を残す。</h2>
+    </div>
+    <div class="adr">
+      開発の現場では、<b>ADR（Architecture Decision Record：設計判断記録）</b>で、設計の判断を
+      「状況・選択肢・採用理由」とともに記録しています。この考え方を、システム設計だけでなく、
+      <b>会社のルール・制度・方針の決定</b>にまで広げ、全社員が使える仕組みにします。
+    </div>
+
+    <div class="grid g2">
+      <div class="card blue">
+        <span class="tag blue">決める側（トップダウン）</span>
+        <p>意図が伝わり、形だけ守られるのではなく、<b>納得して実行</b>される。</p>
+      </div>
+      <div class="card green">
+        <span class="tag green">現場（ボトムアップ）</span>
+        <p>「何か理由があるのだろう」と遠慮せず、経緯を踏まえた<b>具体的な提案</b>ができる。</p>
+      </div>
+    </div>
+    <p class="lead center" style="margin-top:28px">決定とその背景が蓄積され、現場の提案で見直されていく。<br>
+      このサイクルで、<b>トップダウンとボトムアップが両立する組織</b>を目指します。</p>
+
+    <figure class="fig-big">
+      <div class="shot"><img src="assets/overview.png" alt="アイデア1枚図"></div>
+      <figcaption>アイデア1枚図（クリックで拡大）</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- できること -->
+<section id="app">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">アプリでできること</span>
+      <h2>記録する、理解する、提案する。<br>すべて<span class="mark">AIとの会話</span>で。</h2>
+      <p class="lead">決定の背景を軸に、トップダウンとボトムアップの両方を支える3つの機能です。</p>
+    </div>
+
+    <div class="steps">
+    <div class="step">
+      <div class="txt">
+        <div class="num">1</div>
+        <div class="who">決める側</div>
+        <h3>記録する</h3>
+        <p>AIとのチャットで、決定内容と一緒に、状況・選択肢・比較・採用理由・制約を整理して保存します。決定者と決定日も残ります。</p>
+      </div>
+      <figure><div class="shot"><img src="assets/screens/1-decisions.png" alt="決定事項一覧の画面"></div>
+        <figcaption>決定事項の一覧と詳細</figcaption></figure>
+    </div>
+
+    <div class="step">
+      <div class="txt">
+        <div class="num">2</div>
+        <div class="who">全社員</div>
+        <h3>理解する</h3>
+        <p>「なぜ名称を変えたの？」と、普通の言葉で質問。AIが背景を答え、根拠となる記録や関連する過去の決定も見られます。</p>
+      </div>
+      <figure><div class="shot"><img src="assets/screens/2-ask.png" alt="AIに質問して背景を調べる画面"></div>
+        <figcaption>AIに質問すると、根拠付きで答える</figcaption></figure>
+    </div>
+
+    <div class="step">
+      <div class="txt">
+        <div class="num g">3</div>
+        <div class="who">全社員</div>
+        <h3>提案する</h3>
+        <p>背景を理解した流れのまま、AIとのチャットで提案を整理して投稿。過去の決定との関係も、AIが確認します。</p>
+      </div>
+      <figure><div class="shot"><img src="assets/screens/3-propose.png" alt="AIと話しながら提案を作成する画面"></div>
+        <figcaption>AIと話しながら、提案を仕上げる</figcaption></figure>
+    </div>
+
+    <div class="step">
+      <div class="txt">
+        <div class="num g">↻</div>
+        <div class="who">管理部門</div>
+        <h3>提案が決定を見直す</h3>
+        <p>投稿された提案は一覧で確認でき、ステータスやコメントを返せます。見直された決定は、その「なぜ」もまた記録されます。</p>
+      </div>
+      <figure><div class="shot"><img src="assets/screens/4-proposals.png" alt="提案一覧の画面"></div>
+        <figcaption>提案一覧</figcaption></figure>
+    </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 効果 -->
+<section id="effect" class="alt">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">期待できる効果</span>
+      <h2>決定が伝わり、提案が生まれ、組織が少しずつ良くなる。</h2>
+    </div>
+    <ul class="effects">
+      <li>決定の意図が伝わり、<b>形だけ守られる状態や、背景を知らないことへの不満</b>が減る</li>
+      <li>一人ひとりが組織のことを考え、<b>具体的な提案</b>を出せるようになる</li>
+      <li>現場の提案で決定が見直され、<b>組織が少しずつ良くなる</b></li>
+      <li>過去の検討が残り、<b>調べ直しや同じ議論のやり直し</b>が減る。担当者が替わっても資産として残る</li>
+      <li>状況に即さなくなった過去の決定が、<b>前提条件の変化をきっかけに見直される</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- AI -->
+<section id="ai">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">AIの使い方</span>
+      <h2>AIは、決める側と現場をつなぐ役。</h2>
+      <p class="lead">人の代わりに決めるのではなく、背景の整理と橋渡しを担います。</p>
+    </div>
+    <div class="aibox">
+      <div class="card"><span class="tag blue">決定を保存するとき</span>
+        <p><b>質問しながら、決められた形式に整理</b>します。足りない点は聞き返して補います。</p></div>
+      <div class="card"><span class="tag blue">背景を調べるとき</span>
+        <p>蓄積した記録から答えます。<b>根拠となる記録</b>と関連する過去の決定も添えます。</p></div>
+      <div class="card"><span class="tag green">提案を書くとき</span>
+        <p>対話しながら考えを提案にまとめます。過去の決定に関係する場合は、<b>背景を踏まえているか</b>も確認します。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 締め -->
+<section class="final">
+  <div class="wrap center">
+    <h2>「何か意図があるのだろう…」と黙る会社から、<br><em>「こうしませんか？」が飛び交う会社へ。</em></h2>
+  </div>
+</section>
+
+<footer>意思決定ログ ／ デモの画面です。AIの返答はあらかじめ用意したものです ／ イラスト：いらすとや</footer>
+
+<div id="lb"><img alt=""></div>
+<script>
+const lb=document.getElementById('lb'),lbi=lb.querySelector('img');
+document.querySelectorAll('.shot img').forEach(i=>i.addEventListener('click',()=>{lbi.src=i.src;lb.classList.add('on')}));
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+</script>
+</body>
+</html>
